@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaydol — TFORUM</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="https://turboluweb.wasmer.app/mc/crpr.webp" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="auth.css?v=1">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tforumTema');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                document.documentElement.dataset.theme = mod;
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+</head>
+<body>
+    <div class="auth-page">
+        <section class="auth-panel">
+            <a class="auth-brand" href="./">
+                <img src="https://turboluweb.wasmer.app/mc/crpr.webp" alt="" width="34" height="34">
+                <span>TFORUM</span>
+            </a>
+            <div class="auth-form-wrap">
+                <header class="auth-head">
+                    <p class="auth-kicker">Turbolu Forum</p>
+                    <h1>Kaydol</h1>
+                    <p>Turbolu hesabı oluştur; forumda konu aç, soru sor, cevapla.</p>
+                </header>
+                <div class="glass-card auth-card">
+                    <form id="loginForm" novalidate>
+                        <input id="username" name="username" placeholder="Kullanıcı adı" autocomplete="username"
+                               maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                        <input id="email" name="email" type="email" placeholder="E-posta" autocomplete="email" required>
+                        <input id="password" name="password" type="password" placeholder="Parola (en az 8 karakter)" autocomplete="new-password" required>
+                        <label class="remember-row"><input type="checkbox" id="rememberMe" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>
+                        <p id="formError" class="auth-error" role="alert" aria-live="polite"></p>
+                        <button class="btn-green" id="loginBtn" type="submit" style="width:100%;">Hesabı Oluştur</button>
+                    </form>
+                    <p class="auth-links">Zaten hesabın var mı? <a href="giris.html">Giriş Yap</a></p>
+                </div>
+            </div>
+        </section>
+        <aside class="auth-visual" aria-hidden="true">
+            <canvas></canvas>
+            <div class="auth-visual-copy">
+                <p class="auth-visual-kicker">Turbolu Forum</p>
+                <p>Sor, tartış, topluluğa katıl.</p>
+            </div>
+        </aside>
+    </div>
+    <script>
+        (function () {
+            var API = 'https://shrill-salad-a498.ereny116011.workers.dev';
+            var form = document.getElementById('loginForm');
+            var error = document.getElementById('formError');
+            var btn = document.getElementById('loginBtn');
+            var busy = false;
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (busy) return;
+                var username = document.getElementById('username').value.trim();
+                var password = document.getElementById('password').value;
+                var hatirla = document.getElementById('rememberMe').checked;
+                error.textContent = '';
+                if (!username) { error.textContent = 'Kullanıcı adı gerekli.'; return; }
+                if (!document.getElementById('email').value.trim()) { error.textContent = 'E-posta gerekli.'; return; }
+                if (password.length < 8) { error.textContent = 'Parola en az 8 karakter olmalı.'; return; }
+                busy = true;
+                btn.disabled = true;
+                btn.textContent = 'Hesap oluşturuluyor…';
+                fetch(API + '/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password, email: document.getElementById('email').value.trim(), remember: hatirla })
+                }).then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        if (!res.ok || data.error) throw new Error(data.error || 'Kayıt yapılamadı. Lütfen tekrar dene.');
+                        try {
+                            localStorage.removeItem('tforumToken');
+                            sessionStorage.removeItem('tforumToken');
+                            (hatirla ? localStorage : sessionStorage).setItem('tforumToken', data.token);
+                        } catch (e) {}
+                        window.location.href = './';
+                    });
+                }).catch(function (err) {
+                    error.textContent = err.message || 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
+                    busy = false;
+                    btn.disabled = false;
+                    btn.textContent = 'Hesabı Oluştur';
+                });
+            });
+        })();
+    </script>
+    <script src="auth-visual.js?v=1"></script>
+</body>
+</html>

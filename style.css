@@ -233,3 +233,25 @@ main.kapsayici { flex: 1; padding: 22px 0 48px; }
   .avatar-buyuk { width: 44px; height: 44px; flex-basis: 44px; font-size: 17px; }
   .karsilama h1 { font-size: 22px; }
 }
+
+/* turboluweb giriş ekranıyla aynı değişkenler (auth.css bunları kullanır) */
+:root {
+  --bg: var(--arka); --surface: var(--kart); --text: var(--yazi);
+  --text-muted: var(--soluk); --text-dim: var(--soluk);
+  --border-strong: var(--cizgi); --accent: var(--yesil); --radius-lg: 16px;
+}
+.auth-card input:not([type="checkbox"]) {
+  width: 100%; padding: 12px 14px; margin-bottom: 12px;
+  border: 1px solid var(--cizgi); border-radius: 11px;
+  background: var(--kart); color: var(--yazi); font: inherit; font-size: 15px; outline: none;
+}
+.auth-card input:focus { border-color: var(--yesil); }
+.btn-green {
+  background: linear-gradient(135deg, var(--yesil), var(--yesil2)); color: #fff;
+  border: 0; border-radius: 11px; padding: 12px 18px;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn-green:disabled { opacity: 0.55; cursor: wait; }
+.auth-error { color: var(--kirmizi); font-size: 14px; min-height: 18px; margin: 4px 0 8px; }
+.ikon-btn { width: auto; padding: 0 12px; font-size: 13px; font-weight: 600; }
+.kat-ikon { font-weight: 800; color: var(--yesil); }

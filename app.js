@@ -141,64 +141,7 @@
   modalArka.addEventListener('click', function (e) { if (e.target === modalArka) modalKapat(); });
 
   function authModal(mod) {
-    var giris = mod === 'giris';
-    modalKutu.innerHTML =
-      '<button class="kapat" type="button" aria-label="Kapat">✕</button>' +
-      '<h2>' + (giris ? 'Tekrar hoş geldin' : 'Aramıza katıl') + '</h2>' +
-      '<p class="alt-yazi">TurboluWeb hesabın TFORUM\'da da geçerli; aynı kullanıcı adı ve parola.</p>' +
-      '<div class="sekme-satir">' +
-        '<button class="sekme' + (giris ? ' aktif' : '') + '" data-mod="giris" type="button">Giriş Yap</button>' +
-        '<button class="sekme' + (!giris ? ' aktif' : '') + '" data-mod="kayit" type="button">Kayıt Ol</button>' +
-      '</div>' +
-      '<div class="form-hata" id="authHata" hidden></div>' +
-      '<form id="authForm">' +
-        '<div class="alan"><label for="authKullanici">Kullanıcı adı</label>' +
-        '<input id="authKullanici" autocomplete="username" required maxlength="32"></div>' +
-        (giris ? '' :
-          '<div class="alan"><label for="authEposta">E-posta</label>' +
-          '<input id="authEposta" type="email" autocomplete="email" required></div>') +
-        '<div class="alan"><label for="authParola">Parola</label>' +
-        '<input id="authParola" type="password" autocomplete="' + (giris ? 'current-password' : 'new-password') + '" required minlength="8">' +
-        (giris ? '' : '<div class="ipucu">En az 8 karakter.</div>') + '</div>' +
-        (giris ?
-          '<div class="alan"><label class="hatirla"><input type="checkbox" id="authHatirla" checked>' +
-          '<span class="yol"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label></div>' : '') +
-        '<button class="btn" type="submit" style="width:100%;justify-content:center">' +
-          (giris ? 'Giriş Yap' : 'Hesabı Oluştur') + '</button>' +
-      '</form>';
-    modalArka.hidden = false;
-    modalKutu.querySelector('.kapat').addEventListener('click', modalKapat);
-    modalKutu.querySelectorAll('[data-mod]').forEach(function (b) {
-      b.addEventListener('click', function () { authModal(b.dataset.mod); });
-    });
-    document.getElementById('authForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var hata = document.getElementById('authHata');
-      hata.hidden = true;
-      var btn = e.target.querySelector('button[type=submit]');
-      btn.disabled = true;
-      var kullanici = document.getElementById('authKullanici').value.trim();
-      var parola = document.getElementById('authParola').value;
-      var istek = giris
-        ? api('/api/login', { method: 'POST', body: {
-            username: kullanici, password: parola,
-            remember: document.getElementById('authHatirla').checked } })
-        : api('/api/register', { method: 'POST', body: {
-            username: kullanici, password: parola,
-            email: document.getElementById('authEposta').value.trim(), remember: true } });
-      istek.then(function (veri) {
-        tokenKaydet(veri.token, giris ? document.getElementById('authHatirla').checked : true);
-        return profilYukle();
-      }).then(function () {
-        modalKapat();
-        bildirim('Hoş geldin, ' + ben.username + '!');
-        yonlendir();
-      }).catch(function (err) {
-        hata.textContent = err.message;
-        hata.hidden = false;
-        btn.disabled = false;
-      });
-    });
+    location.href = mod === 'kayit' ? 'kayit.html' : 'giris.html';
   }
 
   function profilYukle() {
@@ -218,10 +161,10 @@
     var kat = kategoriler.find(function (c) { return c.slug === t.category; });
     return '<div class="satir">' + avatarHtml(t.author) +
       '<div class="satir-ana"><h3><a href="#/konu/' + esc(t.id) + '">' + esc(t.title) + '</a>' +
-      (t.pinned ? '<span class="rozet rozet-sabit">📌 Sabit</span>' : '') +
-      (t.solved ? '<span class="rozet rozet-cozuldu">✓ Çözüldü</span>' : '') +
-      (t.locked ? '<span class="rozet rozet-kilit">🔒 Kilitli</span>' : '') + '</h3>' +
-      '<p>' + (kategoriGoster && kat ? '<span class="rozet rozet-kat">' + esc(kat.icon + ' ' + kat.name) + '</span> ' : '') +
+      (t.pinned ? '<span class="rozet rozet-sabit">Sabit</span>' : '') +
+      (t.solved ? '<span class="rozet rozet-cozuldu">Çözüldü</span>' : '') +
+      (t.locked ? '<span class="rozet rozet-kilit">Kilitli</span>' : '') + '</h3>' +
+      '<p>' + (kategoriGoster && kat ? '<span class="rozet rozet-kat">' + esc(kat.name) + '</span> ' : '') +
       esc(t.author.username) + ' · ' + zaman(t.createdAt) + '</p></div>' +
       '<div class="satir-sayi"><b>' + t.replyCount + '</b><span>Cevap</span></div>' +
       '<div class="satir-sayi"><b>' + t.views + '</b><span>Görüntülenme</span></div>' +
@@ -239,17 +182,17 @@
       kategoriler = veri.categories;
       var sonKonular = sonuclar[1].topics.slice(0, 8);
       var html =
-        '<section class="karsilama"><div><h1>Turbolu Forum\'a hoş geldin 👋</h1>' +
+        '<section class="karsilama"><div><h1>Turbolu Forum</h1>' +
         '<p>Soru sor, tartış, önerini paylaş. TurboluMC, Bedrock, Turbolu Tıkla ve teknoloji hakkında her şey burada.</p></div>' +
         '<div class="istatistik">' +
           '<div><b>' + veri.stats.topicCount + '</b><span>Konu</span></div>' +
           '<div><b>' + veri.stats.messageCount + '</b><span>Mesaj</span></div>' +
         '</div></section>' +
         '<div class="bolum-baslik"><h2>Forumlar</h2>' +
-        '<a class="btn btn-kucuk" href="#/yeni">✏️ Yeni Konu Aç</a></div>' +
+        '<a class="btn btn-kucuk" href="#/yeni">Yeni Konu Aç</a></div>' +
         '<div class="liste">' +
         veri.categories.map(function (c) {
-          return '<div class="satir"><span class="kat-ikon">' + esc(c.icon) + '</span>' +
+          return '<div class="satir"><span class="kat-ikon">' + esc(c.name.charAt(0)) + '</span>' +
             '<div class="satir-ana"><h3><a href="#/kategori/' + esc(c.slug) + '">' + esc(c.name) + '</a></h3>' +
             '<p>' + esc(c.desc) + '</p></div>' +
             '<div class="satir-sayi"><b>' + c.topicCount + '</b><span>Konu</span></div>' +
@@ -262,7 +205,7 @@
         '<div class="bolum-baslik"><h2>Son Konular</h2><a href="#/son">Tümü →</a></div>' +
         (sonKonular.length
           ? '<div class="liste">' + sonKonular.map(function (t) { return konuSatiri(t, true); }).join('') + '</div>'
-          : '<div class="liste"><div class="bos"><span class="buyuk">💬</span>Henüz konu yok. İlk konuyu sen aç!</div></div>');
+          : '<div class="liste"><div class="bos">Henüz konu yok. İlk konuyu sen aç!</div></div>');
       icerik.innerHTML = html;
     }).catch(hataGoster);
   }
@@ -285,17 +228,17 @@
         var html =
           '<div class="kirinti"><a href="#/">Forumlar</a> › ' + esc(secenek.baslik) + '</div>' +
           '<div class="bolum-baslik"><div><h2 style="font-size:23px">' +
-          (kat ? esc(kat.icon + ' ' + kat.name) : esc(secenek.baslik)) + '</h2>' +
+          (kat ? esc(kat.name) : esc(secenek.baslik)) + '</h2>' +
           (secenek.aciklama || (kat && kat.desc) ? '<p style="margin:4px 0 0;color:var(--soluk)">' + esc(secenek.aciklama || kat.desc) + '</p>' : '') +
-          '</div><a class="btn btn-kucuk" href="#/yeni' + (secenek.category ? '?kategori=' + esc(secenek.category) : '') + '">✏️ Yeni Konu Aç</a></div>' +
+          '</div><a class="btn btn-kucuk" href="#/yeni' + (secenek.category ? '?kategori=' + esc(secenek.category) : '') + '">Yeni Konu Aç</a></div>' +
           '<div class="bolum-baslik" style="margin-top:0"><div class="sekmeler">' +
-            [['hot', '🔥 Aktif'], ['new', '🆕 Yeni'], ['replies', '💬 En Çok Cevap']].map(function (s) {
+            [['hot', 'Aktif'], ['new', 'Yeni'], ['replies', 'En Çok Cevap']].map(function (s) {
               return '<button class="sekme' + (siralama === s[0] ? ' aktif' : '') + '" data-sirala="' + s[0] + '" type="button">' + s[1] + '</button>';
             }).join('') +
           '</div><span style="color:var(--soluk);font-size:13px">' + veri.total + ' konu</span></div>' +
           (veri.topics.length
             ? '<div class="liste">' + veri.topics.map(function (t) { return konuSatiri(t, !secenek.category); }).join('') + '</div>'
-            : '<div class="liste"><div class="bos"><span class="buyuk">🔍</span>Burada henüz konu yok.</div></div>') +
+            : '<div class="liste"><div class="bos">Burada henüz konu yok.</div></div>') +
           (veri.pages > 1
             ? '<div class="sayfalama">' +
               '<button class="btn btn-ghost btn-kucuk" id="oncekiSayfa" ' + (sayfa <= 1 ? 'disabled' : '') + '>← Önceki</button>' +
@@ -324,20 +267,20 @@
       var yonetim = '';
       if (ben && ben.isAdmin) {
         yonetim =
-          '<button class="aksiyon" data-mod="' + (t.pinned ? 'unpin' : 'pin') + '">' + (t.pinned ? '📌 Sabiti Kaldır' : '📌 Sabitle') + '</button>' +
-          '<button class="aksiyon" data-mod="' + (t.locked ? 'unlock' : 'lock') + '">' + (t.locked ? '🔓 Kilidi Aç' : '🔒 Kilitle') + '</button>';
+          '<button class="aksiyon" data-mod="' + (t.pinned ? 'unpin' : 'pin') + '">' + (t.pinned ? 'Sabiti Kaldır' : 'Sabitle') + '</button>' +
+          '<button class="aksiyon" data-mod="' + (t.locked ? 'unlock' : 'lock') + '">' + (t.locked ? 'Kilidi Aç' : 'Kilitle') + '</button>';
       }
       if (ben && (ben.isAdmin || benimKonum)) {
         yonetim += '<button class="aksiyon" data-mod="' + (t.solved ? 'unsolved' : 'solved') + '">' +
-          (t.solved ? 'Çözüldü İşaretini Kaldır' : '✓ Çözüldü İşaretle') + '</button>';
+          (t.solved ? 'Çözüldü İşaretini Kaldır' : 'Çözüldü İşaretle') + '</button>';
       }
       var html =
         '<div class="kirinti"><a href="#/">Forumlar</a> › <a href="#/kategori/' + esc(t.category) + '">' +
         esc(kat.name || t.category) + '</a></div>' +
         '<h1 class="konu-baslik">' + esc(t.title) +
-        (t.pinned ? '<span class="rozet rozet-sabit">📌 Sabit</span>' : '') +
-        (t.solved ? '<span class="rozet rozet-cozuldu">✓ Çözüldü</span>' : '') +
-        (t.locked ? '<span class="rozet rozet-kilit">🔒 Kilitli</span>' : '') + '</h1>' +
+        (t.pinned ? '<span class="rozet rozet-sabit">Sabit</span>' : '') +
+        (t.solved ? '<span class="rozet rozet-cozuldu">Çözüldü</span>' : '') +
+        (t.locked ? '<span class="rozet rozet-kilit">Kilitli</span>' : '') + '</h1>' +
         (yonetim ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">' + yonetim + '</div>' : '') +
         veri.posts.map(function (p, i) {
           var benim = ben && ben.username === p.author.username;
@@ -345,22 +288,22 @@
             '<div class="mesaj-sol">' + avatarHtml(p.author, true) +
             '<span class="ad">' + esc(p.author.username) + '</span>' +
             (p.author.isAdmin ? '<span class="rozet rozet-admin" style="margin:0">Yönetici</span>' : '') +
-            '<span class="puan">⭐ ' + (p.author.points || 0) + ' puan</span></div>' +
+            '<span class="puan">' + (p.author.points || 0) + ' puan</span></div>' +
             '<div class="mesaj-sag">' +
             '<div class="mesaj-ust"><span title="' + esc(tamZaman(p.createdAt)) + '">' + zaman(p.createdAt) +
             (p.editedAt ? ' · düzenlendi' : '') + '</span><span>#' + (i + 1) + '</span></div>' +
             '<div class="mesaj-govde">' + bicimle(p.body) + '</div>' +
             '<div class="mesaj-alt">' +
-              '<button class="aksiyon' + (p.likedByMe ? ' begenildi' : '') + '" data-begen="' + esc(p.id) + '">❤️ ' + p.likeCount + '</button>' +
-              (ben && !t.locked ? '<button class="aksiyon" data-alinti="' + esc(p.id) + '">💬 Alıntıla</button>' : '') +
+              '<button class="aksiyon' + (p.likedByMe ? ' begenildi' : '') + '" data-begen="' + esc(p.id) + '">Beğen · ' + p.likeCount + '</button>' +
+              (ben && !t.locked ? '<button class="aksiyon" data-alinti="' + esc(p.id) + '">Alıntıla</button>' : '') +
               (benim || (ben && ben.isAdmin)
-                ? '<button class="aksiyon" data-duzenle="' + esc(p.id) + '">✏️ Düzenle</button>' +
-                  '<button class="aksiyon" data-sil="' + esc(p.id) + '">🗑️ Sil</button>'
+                ? '<button class="aksiyon" data-duzenle="' + esc(p.id) + '">Düzenle</button>' +
+                  '<button class="aksiyon" data-sil="' + esc(p.id) + '">Sil</button>'
                 : '') +
             '</div></div></article>';
         }).join('') +
         (t.locked && !(ben && ben.isAdmin)
-          ? '<div class="liste"><div class="bos">🔒 Bu konu kilitli, yeni cevap yazılamaz.</div></div>'
+          ? '<div class="liste"><div class="bos">Bu konu kilitli, yeni cevap yazılamaz.</div></div>'
           : ben
             ? '<div class="form-kart"><div class="alan"><label for="cevapMetin">Cevabın</label>' +
               '<textarea id="cevapMetin" placeholder="Cevabını yaz... **kalın**, *eğik*, `kod` kullanabilirsin."></textarea></div>' +
@@ -382,7 +325,7 @@
           if (!ben) { authModal('giris'); return; }
           api('/api/forum/like', { method: 'POST', body: { topicId: id, postId: b.dataset.begen } })
             .then(function (v) {
-              b.textContent = '❤️ ' + v.likeCount;
+              b.textContent = 'Beğen · ' + v.likeCount;
               b.classList.toggle('begenildi', v.likedByMe);
             })
             .catch(function (e) { bildirim(e.message); });
@@ -444,7 +387,7 @@
 
   function yeniKonuSayfasi(seciliKategori) {
     if (!ben) {
-      icerik.innerHTML = '<div class="liste"><div class="bos"><span class="buyuk">✏️</span>' +
+      icerik.innerHTML = '<div class="liste"><div class="bos">' +
         'Konu açmak için giriş yapmalısın.<br><br>' +
         '<button class="btn" id="yeniGiris" type="button">Giriş Yap</button></div></div>';
       document.getElementById('yeniGiris').addEventListener('click', function () { authModal('giris'); });
@@ -457,11 +400,11 @@
           .filter(function (c) { return !c.adminOnly || ben.isAdmin; })
           .map(function (c) {
             return '<option value="' + esc(c.slug) + '"' + (c.slug === seciliKategori ? ' selected' : '') + '>' +
-              esc(c.icon + ' ' + c.name) + '</option>';
+              esc(c.name) + '</option>';
           }).join('');
         icerik.innerHTML =
           '<div class="kirinti"><a href="#/">Forumlar</a> › Yeni Konu</div>' +
-          '<div class="bolum-baslik"><h2 style="font-size:23px">✏️ Yeni Konu Aç</h2></div>' +
+          '<div class="bolum-baslik"><h2 style="font-size:23px">Yeni Konu Aç</h2></div>' +
           '<form class="form-kart" id="yeniForm">' +
           '<div class="form-hata" id="yeniHata" hidden></div>' +
           '<div class="alan"><label for="yeniKategori">Kategori</label>' +
@@ -496,7 +439,7 @@
   }
 
   function hataGoster(err) {
-    icerik.innerHTML = '<div class="liste"><div class="bos"><span class="buyuk">⚠️</span>' +
+    icerik.innerHTML = '<div class="liste"><div class="bos">' +
       esc(err && err.message ? err.message : 'Bir hata oluştu.') +
       '<br><br><a class="btn btn-ghost" href="#/">Ana Sayfaya Dön</a></div></div>';
   }
@@ -526,7 +469,7 @@
 
   var temaBtn = document.getElementById('temaBtn');
   function temaIkonu() {
-    temaBtn.textContent = document.documentElement.dataset.theme === 'light' ? '☀️' : '🌙';
+    temaBtn.textContent = document.documentElement.dataset.theme === 'light' ? 'Koyu tema' : 'Aydınlık tema';
   }
   temaBtn.addEventListener('click', function () {
     var yeni = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';

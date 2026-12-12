@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap — TFORUM</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="https://turboluweb.wasmer.app/mc/crpr.webp" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="auth.css?v=1">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tforumTema');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                document.documentElement.dataset.theme = mod;
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+</head>
+<body>
+    <div class="auth-page">
+        <section class="auth-panel">
+            <a class="auth-brand" href="./">
+                <img src="https://turboluweb.wasmer.app/mc/crpr.webp" alt="" width="34" height="34">
+                <span>TFORUM</span>
+            </a>
+            <div class="auth-form-wrap">
+                <header class="auth-head">
+                    <p class="auth-kicker">Turbolu Forum</p>
+                    <h1>Giriş Yap</h1>
+                    <p>Turbolu hesabınla giriş yap; konu aç, soru sor, cevapla.</p>
+                </header>
+                <div class="glass-card auth-card">
+                    <form id="loginForm" novalidate>
+                        <input id="username" name="username" placeholder="Kullanıcı adı" autocomplete="username"
+                               maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                        <input id="password" name="password" type="password" placeholder="Parola" autocomplete="current-password" required>
+                        <label class="remember-row"><input type="checkbox" id="rememberMe" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>
+                        <p id="formError" class="auth-error" role="alert" aria-live="polite"></p>
+                        <button class="btn-green" id="loginBtn" type="submit" style="width:100%;">Giriş Yap</button>
+                    </form>
+                    <p class="auth-links">Hesabın yok mu? <a href="kayit.html">Kaydol</a> <span aria-hidden="true">·</span> <a href="https://turboluweb.wasmer.app/sifremi-unuttum.html">Şifremi unuttum</a></p>
+                </div>
+            </div>
+        </section>
+        <aside class="auth-visual" aria-hidden="true">
+            <canvas></canvas>
+            <div class="auth-visual-copy">
+                <p class="auth-visual-kicker">Turbolu Forum</p>
+                <p>Sor, tartış, topluluğa katıl.</p>
+            </div>
+        </aside>
+    </div>
+    <script>
+        (function () {
+            var API = 'https://shrill-salad-a498.ereny116011.workers.dev';
+            var form = document.getElementById('loginForm');
+            var error = document.getElementById('formError');
+            var btn = document.getElementById('loginBtn');
+            var busy = false;
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (busy) return;
+                var username = document.getElementById('username').value.trim();
+                var password = document.getElementById('password').value;
+                var hatirla = document.getElementById('rememberMe').checked;
+                error.textContent = '';
+                if (!username) { error.textContent = 'Kullanıcı adı gerekli.'; return; }
+                if (!password) { error.textContent = 'Parola gerekli.'; return; }
+                busy = true;
+                btn.disabled = true;
+                btn.textContent = 'Giriş yapılıyor…';
+                fetch(API + '/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password, remember: hatirla })
+                }).then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        if (!res.ok || data.error) throw new Error(data.error || 'Giriş yapılamadı. Lütfen tekrar dene.');
+                        try {
+                            localStorage.removeItem('tforumToken');
+                            sessionStorage.removeItem('tforumToken');
+                            (hatirla ? localStorage : sessionStorage).setItem('tforumToken', data.token);
+                        } catch (e) {}
+                        window.location.href = './';
+                    });
+                }).catch(function (err) {
+                    error.textContent = err.message || 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
+                    busy = false;
+                    btn.disabled = false;
+                    btn.textContent = 'Giriş Yap';
+                });
+            });
+        })();
+    </script>
+    <script src="auth-visual.js?v=1"></script>
+</body>
+</html>
