@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFORUM — Turbolu Forum</title>
+<meta name="description" content="Turbolu Forum (TFORUM): TurboluMC, Turbolu Bedrock, Turbolu Tıkla ve teknoloji hakkında soru sor, tartış, topluluğa katıl.">
+<link rel="icon" href="https://turboluweb.wasmer.app/mc/crpr.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<script>
+  // Tema, sayfa çizilmeden önce uygulanır (yanıp sönme olmasın).
+  (function () {
+    var kayitli = null;
+    try { kayitli = localStorage.getItem('tforumTema'); } catch (e) {}
+    var tema = kayitli || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = tema;
+  })();
+</script>
+</head>
+<body>
+<header class="ust">
+  <div class="kapsayici ust-ic">
+    <a class="logo" href="#/">
+      <img src="https://turboluweb.wasmer.app/mc/crpr.webp" alt="Turbolu logosu" width="38" height="38">
+      <span class="logo-yazi">T<strong>FORUM</strong><small>Turbolu Forum</small></span>
+    </a>
+    <nav class="ust-menu" aria-label="Ana menü">
+      <a href="#/">Forumlar</a>
+      <a href="#/son">Son Konular</a>
+      <a href="https://turboluweb.wasmer.app/" target="_blank" rel="noopener">TurboluWeb</a>
+    </nav>
+    <form class="ara" id="araForm" role="search">
+      <input type="search" id="araInput" placeholder="Konu ara..." aria-label="Konu ara">
+      <button type="submit" aria-label="Ara">🔍</button>
+    </form>
+    <div class="ust-sag">
+      <button class="ikon-btn" id="temaBtn" type="button" title="Tema değiştir" aria-label="Tema değiştir">🌙</button>
+      <span id="kullaniciAlani"></span>
+    </div>
+  </div>
+</header>
+
+<main class="kapsayici" id="icerik">
+  <div class="yukleniyor">Yükleniyor...</div>
+</main>
+
+<footer class="alt">
+  <div class="kapsayici alt-ic">
+    <span><strong>TFORUM</strong> — Turbolu Forum · Turbolu Studios</span>
+    <nav>
+      <a href="https://turboluweb.wasmer.app/">turboluweb.wasmer.app</a>
+      <a href="https://turboluweb.wasmer.app/kurallar/">Kurallar</a>
+      <a href="https://turboluweb.wasmer.app/destek/">Destek</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="modal-arka" id="modalArka" hidden>
+  <div class="modal" role="dialog" aria-modal="true" id="modalKutu"></div>
+</div>
+
+<div class="bildirim" id="bildirim" hidden></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
