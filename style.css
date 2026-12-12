@@ -255,3 +255,37 @@ main.kapsayici { flex: 1; padding: 22px 0 48px; }
 .auth-error { color: var(--kirmizi); font-size: 14px; min-height: 18px; margin: 4px 0 8px; }
 .ikon-btn { width: auto; padding: 0 12px; font-size: 13px; font-weight: 600; }
 .kat-ikon { font-weight: 800; color: var(--yesil); }
+
+/* --- Yeniden tasarım: arama odaklı ana sayfa, sade forum düzeni --- */
+.arama-hero { text-align: center; padding: 44px 20px 34px; }
+.arama-hero h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: -0.5px; }
+.arama-hero p { color: var(--soluk); margin: 0 auto 22px; max-width: 520px; }
+.buyuk-ara {
+  display: flex; max-width: 640px; margin: 0 auto; background: var(--kart);
+  border: 1px solid var(--cizgi); border-radius: 14px; overflow: hidden;
+  box-shadow: var(--golge);
+}
+.buyuk-ara:focus-within { border-color: var(--yesil); }
+.buyuk-ara input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  color: var(--yazi); padding: 15px 18px; font: inherit; font-size: 16px;
+}
+.buyuk-ara button {
+  border: 0; background: var(--yesil); color: #fff; font: inherit;
+  font-weight: 700; padding: 0 26px; cursor: pointer;
+}
+.buyuk-ara button:hover { background: var(--yesil2); }
+.hero-alt { display: flex; gap: 18px; justify-content: center; margin-top: 16px; color: var(--soluk); font-size: 13px; }
+.hero-alt a { color: var(--yesil); font-weight: 700; }
+.liste, .mesaj, .form-kart { border-radius: 12px; box-shadow: none; }
+.karsilama { display: none; }
+.ikon-btn { width: 38px; padding: 0; display: grid; place-items: center; }
+
+/* Giriş/kayıt: turboluweb düzeni, tek ekran, kaydırma yok */
+body:has(.auth-page) { display: block; background: var(--arka); }
+.auth-page { height: 100dvh; min-height: 0; overflow: hidden; }
+.auth-panel { min-height: 0; height: 100%; overflow: hidden; }
+.auth-visual { height: 100%; }
+@media (max-width: 980px) {
+  .auth-visual { position: fixed; inset: 0; height: auto; }
+}

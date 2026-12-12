@@ -178,35 +178,27 @@
       api('/api/forum/categories'),
       api('/api/forum/topics?sort=hot')
     ]).then(function (sonuclar) {
+      kategoriler = sonuclar[0].categories;
       var veri = sonuclar[0];
-      kategoriler = veri.categories;
-      var sonKonular = sonuclar[1].topics.slice(0, 8);
-      var html =
-        '<section class="karsilama"><div><h1>Turbolu Forum</h1>' +
-        '<p>Soru sor, tartış, önerini paylaş. TurboluMC, Bedrock, Turbolu Tıkla ve teknoloji hakkında her şey burada.</p></div>' +
-        '<div class="istatistik">' +
-          '<div><b>' + veri.stats.topicCount + '</b><span>Konu</span></div>' +
-          '<div><b>' + veri.stats.messageCount + '</b><span>Mesaj</span></div>' +
-        '</div></section>' +
-        '<div class="bolum-baslik"><h2>Forumlar</h2>' +
-        '<a class="btn btn-kucuk" href="#/yeni">Yeni Konu Aç</a></div>' +
-        '<div class="liste">' +
-        veri.categories.map(function (c) {
-          return '<div class="satir"><span class="kat-ikon">' + esc(c.name.charAt(0)) + '</span>' +
-            '<div class="satir-ana"><h3><a href="#/kategori/' + esc(c.slug) + '">' + esc(c.name) + '</a></h3>' +
-            '<p>' + esc(c.desc) + '</p></div>' +
-            '<div class="satir-sayi"><b>' + c.topicCount + '</b><span>Konu</span></div>' +
-            '<div class="satir-sayi"><b>' + c.messageCount + '</b><span>Mesaj</span></div>' +
-            '<div class="satir-son">' + (c.lastTopic
-              ? '<a href="#/konu/' + esc(c.lastTopic.id) + '">' + esc(c.lastTopic.title) + '</a>' +
-                '<span>' + esc(c.lastTopic.lastReplyBy) + ' · ' + zaman(c.lastTopic.lastReplyAt) + '</span>'
-              : '<span>Henüz konu yok</span>') + '</div></div>';
-        }).join('') + '</div>' +
-        '<div class="bolum-baslik"><h2>Son Konular</h2><a href="#/son">Tümü →</a></div>' +
+      var sonKonular = sonuclar[1].topics.slice(0, 15);
+      icerik.innerHTML =
+        '<section class="arama-hero"><h1>Turbolu Forum</h1>' +
+        '<p>Aklındaki soruyu ara; daha önce sorulmuşsa cevabını bul, yoksa yeni konu aç.</p>' +
+        '<form class="buyuk-ara" id="buyukAraForm" role="search">' +
+        '<input type="search" id="buyukAraInput" placeholder="Konu, soru veya kelime ara..." aria-label="Forumda ara" autocomplete="off">' +
+        '<button type="submit">Ara</button></form>' +
+        '<div class="hero-alt"><span>' + veri.stats.topicCount + ' konu</span><span>' +
+        veri.stats.messageCount + ' mesaj</span>' +
+        '<a href="#/yeni">Yeni konu aç</a></div></section>' +
+        '<div class="bolum-baslik"><h2>Son Konular</h2><a href="#/son">Tümü</a></div>' +
         (sonKonular.length
           ? '<div class="liste">' + sonKonular.map(function (t) { return konuSatiri(t, true); }).join('') + '</div>'
-          : '<div class="liste"><div class="bos">Henüz konu yok. İlk konuyu sen aç!</div></div>');
-      icerik.innerHTML = html;
+          : '<div class="liste"><div class="bos">Henüz konu yok. İlk konuyu sen aç.</div></div>');
+      document.getElementById('buyukAraForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = document.getElementById('buyukAraInput').value.trim();
+        if (q) location.hash = '#/ara?q=' + encodeURIComponent(q);
+      });
     }).catch(hataGoster);
   }
 
@@ -469,7 +461,9 @@
 
   var temaBtn = document.getElementById('temaBtn');
   function temaIkonu() {
-    temaBtn.textContent = document.documentElement.dataset.theme === 'light' ? 'Koyu tema' : 'Aydınlık tema';
+    var ay = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    var gunes = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    temaBtn.innerHTML = document.documentElement.dataset.theme === 'light' ? gunes : ay;
   }
   temaBtn.addEventListener('click', function () {
     var yeni = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
