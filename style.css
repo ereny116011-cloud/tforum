@@ -291,3 +291,6 @@ body:has(.auth-page) { display: block; background: var(--arka); }
 }
 
 .site-vapor { display: none; }
+.logo-yazi { flex-direction: row; align-items: baseline; flex-wrap: wrap; column-gap: 0; }
+.logo-yazi .logo-t { color: var(--yesil); }
+.logo-yazi small { flex-basis: 100%; }
